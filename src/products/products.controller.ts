@@ -7,15 +7,22 @@ import { Auth } from 'src/auth/decorators/auth.decorator';
 import { ValidRoles } from 'src/auth/interfaces/valid-roles';
 import { GetUser } from 'src/auth/decorators';
 import { User } from 'src/auth/entities/user.entity';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Products')
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  @Auth( ValidRoles.admin )
-    create(@Body() createProductDto: CreateProductDto,
-    @GetUser() user: User) {
+  @Auth()
+  @ApiResponse({ status: 201, description: 'Product created successfully.' })
+  @ApiResponse({ status: 400, description: 'Bad Request.' })
+  @ApiResponse({ status: 403, description: 'Forbidden. Token related.' })
+    create(
+      @Body() createProductDto: CreateProductDto,
+      @GetUser() user: User
+    ) {
     return this.productsService.create(createProductDto, user);
   }
 
@@ -31,6 +38,9 @@ export class ProductsController {
 
   @Patch(':id')
   @Auth( ValidRoles.admin )
+  @ApiResponse({ status: 200, description: 'Product updated successfully.' })
+  @ApiResponse({ status: 400, description: 'Bad Request.' })
+  @ApiResponse({ status: 403, description: 'Forbidden. Token related.' })
   update(@Param('id', ParseUUIDPipe) id: string,
         @Body() updateProductDto: UpdateProductDto,
         @GetUser() user: User) {
